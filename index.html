@@ -4,61 +4,79 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Şarkı Kapışması</title>
-<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@800&family=Manrope:wght@500;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f4f5f8;--g:#c8d0da;color-scheme:light}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-body{margin:0;min-height:100vh;background:var(--bg);color:#000;font:17px/1.4 system-ui,sans-serif;transition:background .8s}
-h1,h2,.f{font-family:'Abril Fatface',serif;font-weight:400;margin:0;text-align:center}
-input,button{font:inherit;border:0;border-radius:99px;padding:14px 20px;background:var(--g);color:#000}
-button{cursor:pointer;font-weight:700}
-.on,.go{background:#000;color:#fff}
-:focus-visible{outline:3px solid #5a46e0;outline-offset:2px}
-#setup{max-width:620px;margin:auto;padding:32px 16px;display:grid;gap:16px;text-align:center}
-h1{font-size:clamp(2.6rem,9vw,4.4rem)}
-.disc{border-radius:50%;background:repeating-radial-gradient(#111 0 3px,#2b2b2b 4px 5px);position:relative;animation:spin 3s linear infinite}
-.disc::after{content:'';position:absolute;inset:34%;border-radius:50%;background:#ff3131;border-left:10px solid #ffcb3d}
-#setup .disc{width:150px;height:150px;margin:auto}
-.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.pick button{border-radius:24px}
-.pick small{display:block;font-weight:400}
-#choices{display:grid;gap:8px}
+:root{--c:54,32,110;--hot:#ff4f8b;--sun:#ffc857;--glass:rgba(255,255,255,.1);--edge:rgba(255,255,255,.18);color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+@property --c1{syntax:'<color>';inherits:false;initial-value:#36206e}
+body{margin:0;min-height:100vh;color:#fff;font:500 16px/1.5 Manrope,system-ui,sans-serif;overflow-x:hidden;--c1:rgb(var(--c));background:radial-gradient(120% 90% at 50% 0,var(--c1),#0b0818 75%) fixed #0b0818;transition:--c1 1.2s}
+body::before,body::after{content:'';position:fixed;width:55vmax;height:55vmax;border-radius:50%;filter:blur(90px);opacity:.28;z-index:-1;animation:drift 14s ease-in-out infinite alternate}
+body::before{background:var(--hot);left:-25vmax;top:30%}
+body::after{background:#4b6bff;right:-25vmax;top:-20%;animation-delay:-7s}
+h1,h2,.f{font-family:Unbounded,system-ui,sans-serif;font-weight:800;margin:0;text-align:center;letter-spacing:-.02em}
+input,button{font:inherit;color:#fff;border:1px solid var(--edge);border-radius:18px;padding:14px 20px;background:var(--glass);backdrop-filter:blur(14px)}
+button{cursor:pointer;font-weight:800;transition:transform .15s,background .2s}
+button:hover{transform:translateY(-3px);background:rgba(255,255,255,.2)}button:active{transform:scale(.96)}
+input::placeholder{color:#ffffffa6}
+.go,.on{background:linear-gradient(120deg,var(--hot),#8b5cff)!important;border-color:transparent}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+#sound{position:fixed;right:12px;bottom:12px;z-index:9;display:flex;gap:8px;align-items:center;padding:6px 12px 6px 6px;border-radius:99px;background:#0b0818cc;border:1px solid var(--edge)}
+#sound button{padding:6px 12px;border-radius:99px}#vol{width:100px;padding:0;accent-color:var(--hot)}
+#setup{max-width:620px;margin:auto;padding:36px 16px 90px;display:grid;gap:16px;text-align:center;animation:up .7s}
+h1{font-size:clamp(2.1rem,8vw,3.8rem);line-height:1.1;text-shadow:0 8px 40px #ff4f8b88}
+.disc{border-radius:50%;background:conic-gradient(#fff0,#fff3,#fff0 25%,#fff0 50%,#fff3,#fff0 75%),repeating-radial-gradient(#0c0c10 0 2px,#24242c 3px 4px);position:relative;animation:spin 3s linear infinite;box-shadow:0 20px 50px #000a}
+.disc::after{content:'';position:absolute;inset:33%;border-radius:50%;background:radial-gradient(#0b0818 0 9%,var(--sun) 10% 45%,var(--hot) 46%)}
+#setup .disc{width:170px;height:170px;margin:auto}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pick small{display:block;font-weight:500;opacity:.8}
+#modes button{padding:22px 12px;font:800 1.15rem Unbounded,sans-serif}#modes small{font:500 .85rem Manrope,sans-serif;margin-top:6px}
+#query{text-align:center;font-size:1.15rem}
+#choices{display:grid;gap:8px}#choices button{animation:up .4s}
 #game{max-width:1100px;margin:auto;padding:16px}
-#strip{display:flex;justify-content:center;align-items:center;gap:3vw;min-height:200px}
-#strip i{width:min(100px,13vw);aspect-ratio:1;border-radius:50%;background:var(--g);display:grid;place-items:center;font:700 clamp(1.3rem,4vw,2.6rem) Arial,sans-serif}
-#strip i.now{width:min(200px,32vw);font-size:clamp(2rem,8vw,4.6rem);border:8px solid transparent;background:linear-gradient(var(--g),var(--g)) padding-box,conic-gradient(#000 var(--t),#fff 0) border-box}
-#strip i.ok{background:#7ed957}
-#strip i.no{background:#ff3131}
+#strip{display:flex;justify-content:center;align-items:center;gap:3vw;min-height:210px}
+#strip i{font:800 clamp(1.1rem,3.5vw,2.2rem) Unbounded,sans-serif;font-style:normal;width:min(92px,13vw);aspect-ratio:1;border-radius:50%;background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(12px);display:grid;place-items:center;animation:slide .45s}
+#strip i.now{width:min(190px,32vw);font-size:clamp(2rem,8vw,4.4rem);border:9px solid transparent;background:linear-gradient(#1b1533,#1b1533) padding-box,conic-gradient(var(--sun),var(--hot) var(--t),#ffffff22 0) border-box;box-shadow:0 0 60px #ff4f8b66}
+#strip i.ok{background:linear-gradient(150deg,#6dffae,#12a95c);color:#04210f;box-shadow:0 0 34px #45e08a99}
+#strip i.no{background:linear-gradient(150deg,#ff7a85,#d9203a);box-shadow:0 0 34px #ff4d5e99;animation:shake .4s}
 #strip i.now.ok,#strip i.now.no{border-color:#fff}
-.board{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;align-items:center;min-height:360px}
-#left{text-align:center;visibility:hidden}
-#left.show{visibility:visible}
-.sleeve{position:relative;width:85%}
-.sleeve .disc{position:absolute;width:88%;aspect-ratio:1;top:6%;left:6%;translate:22% 0}
-#cover{position:relative;display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:36px;background:var(--g)}
-.show #cover{animation:pop .6s}
-.show .sleeve .disc{animation:out .8s,spin 3s linear infinite}
-#song{background:var(--g);border-radius:99px;padding:8px;margin-top:20px;font-size:1.4rem}
-.eq{display:flex;justify-content:center;gap:4px;height:30px;align-items:end;margin-top:8px}
-.eq b{width:7px;background:#000;animation:eq .7s infinite alternate}
-.eq b:nth-child(2n){animation-delay:-.4s}.eq b:nth-child(3n){animation-delay:-.2s}
-#mid{text-align:center;font-size:1.2rem}
-#time{font-size:4rem}
-#photo{width:80%;aspect-ratio:1;border-radius:50%;object-fit:cover;background:var(--g);display:block;margin:auto}
-h2{font-size:clamp(1.6rem,4vw,3rem)}
-.guess{display:flex;gap:8px;max-width:760px;margin:24px auto}
-#answer{flex:1;min-width:0;text-align:center;font-size:1.3rem}
-#msg{text-align:center;font-weight:700;min-height:1.5em}
-@keyframes spin{to{rotate:360deg}}
-@keyframes pop{from{scale:.4;rotate:-12deg;opacity:0}}
-@keyframes out{from{translate:0 0}}
-@keyframes eq{from{height:5px}to{height:30px}}
-@media(max-width:700px){.board{grid-template-columns:1fr 1fr;min-height:0}#mid{grid-column:1/-1;order:-1}#time{font-size:2.6rem}#strip{min-height:140px}h2{font-size:1.5rem}#song{font-size:1rem}}
+.board{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;align-items:center;min-height:350px}
+.board>div{min-width:0}
+#left{text-align:center;visibility:hidden}#left.show{visibility:visible}
+.sleeve{position:relative;width:82%}
+.sleeve .disc{position:absolute;width:90%;aspect-ratio:1;top:5%;left:5%;translate:24% 0;animation-play-state:paused}
+#cover{position:relative;display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:24px;box-shadow:0 24px 60px #000b}
+.show #cover{animation:flip .8s cubic-bezier(.2,1.4,.4,1)}
+.show .sleeve .disc{animation:out .9s,spin 3s linear infinite}
+.playing .disc{animation-play-state:running!important}
+#song{margin-top:18px;font-size:1.1rem}
+#mid{text-align:center}
+#time{font-size:5rem;line-height:1}#time.low{color:var(--hot);animation:beat 1s infinite}
+#turn,#score{margin-top:6px}#score{font:800 1.3rem Unbounded,sans-serif;color:var(--sun)}
+.eq{display:flex;justify-content:center;gap:5px;height:46px;align-items:center;margin:14px 0}
+.eq b{width:6px;height:6px;border-radius:9px;background:linear-gradient(var(--sun),var(--hot))}
+.playing .eq b{animation:eq .6s ease-in-out infinite alternate}
+.eq b:nth-child(2n){animation-delay:-.4s!important}.eq b:nth-child(3n){animation-delay:-.2s!important}.eq b:nth-child(5n){animation-delay:-.55s!important}
+#photo{width:74%;aspect-ratio:1;border-radius:50%;object-fit:cover;display:block;margin:auto;border:6px solid #ffffff30;box-shadow:0 20px 60px #000a}
+.playing #photo{animation:beat 1.2s infinite}
+h2{font-size:clamp(1.3rem,3vw,2.2rem);margin-top:16px}
+.guess{display:flex;gap:10px;max-width:760px;margin:24px auto 8px}
+#answer{flex:1;min-width:0;text-align:center;font-size:1.25rem;border-radius:99px}
+#msg{text-align:center;font-weight:800;min-height:1.5em}
+.bit{position:fixed;left:50%;top:22%;width:10px;height:14px;pointer-events:none;animation:burst 1s ease-out forwards}
+@keyframes spin{to{rotate:360deg}}@keyframes up{from{opacity:0;transform:translateY(30px)}}
+@keyframes slide{from{transform:translateX(50px) scale(.8);opacity:.3}}
+@keyframes flip{from{transform:perspective(700px) rotateY(100deg) scale(.6);opacity:0}}
+@keyframes out{from{translate:0 0}}@keyframes eq{to{height:44px}}
+@keyframes beat{50%{transform:scale(1.05)}}
+@keyframes shake{25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
+@keyframes drift{to{transform:translate(12vw,-10vh) scale(1.2)}}
+@keyframes burst{to{transform:translate(var(--x),var(--y)) rotate(600deg);opacity:0}}
+@media(max-width:700px){.board{grid-template-columns:1fr 1fr;min-height:0;gap:14px}#mid{grid-column:1/-1;order:-1}#time{font-size:3rem}.eq{margin:4px;height:44px}#strip{min-height:150px}#song{font-size:.85rem}.guess{flex-wrap:wrap}#answer{flex-basis:100%}.guess button{flex:1}#game{padding-bottom:70px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
+<div id="sound"><button id="mute" aria-label="Sesi kapat veya aç">🔊</button><input id="vol" type="range" min="0" max="1" step="0.05" value="0.6" aria-label="Ses düzeyi"></div>
 <main>
 <section id="setup">
   <div class="disc"></div>
@@ -69,7 +87,7 @@ h2{font-size:clamp(1.6rem,4vw,3rem)}
   </div>
   <div class="pick" id="counts"><button class="on" data-v="1">Tek kişi</button><button data-v="2">İki kişi</button></div>
   <input id="query" placeholder="Sanatçı adı yaz" aria-label="Sanatçı adı veya kelime">
-  <button class="go" id="start">Plağı koy</button>
+  <button class="go" id="start">Oyunu başlat</button>
   <div id="choices"></div>
 </section>
 
@@ -79,9 +97,8 @@ h2{font-size:clamp(1.6rem,4vw,3rem)}
     <div id="left">
       <div class="sleeve"><div class="disc"></div><img id="cover" alt="Albüm kapağı"></div>
       <div id="song" class="f"></div>
-      <div class="eq"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
     </div>
-    <div id="mid"><div id="time" class="f"></div><div id="turn"></div><div id="score"></div></div>
+    <div id="mid"><div id="time" class="f"></div><div class="eq"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div><button id="play" hidden>Müziği başlat</button><div id="turn"></div><div id="score"></div></div>
     <div><img id="photo" alt=""><h2 id="name"></h2></div>
   </div>
   <div class="guess" id="guess">
@@ -105,6 +122,25 @@ const first = t => t.charAt(0).toLocaleUpperCase('tr');
 const hasWord = (t, w) => (' ' + norm(t)).includes(' ' + norm(w));
 const say = t => $('msg').textContent = t;
 let G, timer, mode = 'abc', count = 1;
+const au = new Audio(); au.loop = true; au.volume = .6;
+au.onplaying = () => document.body.classList.add('playing');
+au.onpause = () => document.body.classList.remove('playing');
+const play = () => au.play().then(() => $('play').hidden = true).catch(e => { if (e.name === 'NotAllowedError') $('play').hidden = false; });
+// süre boyunca ipucu olarak bu harfe (veya kelimeye) uyan bir şarkı çalar
+function hint(){
+  const list = [...G.songs].filter(([k, s]) => s.pre && (G.mode === 'abc' ? first(s.t) === G.letters[G.i] : !G.used.has(k)));
+  G.hint = list.length ? list[Math.floor(Math.random()*list.length)][1] : null;
+  au.pause(); $('play').hidden = true;
+  if (G.hint) { au.src = G.hint.pre; play(); }
+}
+function confetti(){
+  for (let i = 0; i < 36; i++) {
+    const b = document.createElement('span');
+    b.className = 'bit';
+    b.style.cssText = `background:hsl(${i*47},95%,65%);--x:${(Math.random()-.5)*90}vw;--y:${(Math.random()-.3)*80}vh`;
+    document.body.append(b); setTimeout(() => b.remove(), 1000);
+  }
+}
 
 function jsonp(url, params){
   return new Promise((ok, fail) => {
@@ -125,7 +161,7 @@ function addSongs(map, list){
   for (const s of list) {
     if (!s.trackName) continue;
     const t = clean(s.trackName), k = norm(t);
-    if (k && !map.has(k)) map.set(k, {t, art:(s.artworkUrl100 || '').replace('100x100', '600x600')});
+    if (k && !map.has(k)) map.set(k, {t, art:(s.artworkUrl100 || '').replace('100x100', '600x600'), pre:s.previewUrl});
   }
 }
 
@@ -233,11 +269,12 @@ function next(){
   G.busy = false; strip();
   $('turn').textContent = G.n === 2 ? 'Sıra ' + (G.p+1) + '. oyuncuda' : 'Süre işliyor';
   $('score').textContent = G.n === 2 ? G.score[0] + ' - ' + G.score[1] : 'Puan: ' + G.score[0];
-  $('answer').value = ''; $('answer').focus();
+  $('answer').value = ''; $('answer').focus(); hint();
   const stop = Date.now() + TIME*1000;
   const tick = () => {
     const left = Math.max(0, stop - Date.now());
     $('time').textContent = Math.ceil(left/1000);
+    $('time').classList.toggle('low', left <= 5000);
     $('strip').children[2].style.setProperty('--t', left/TIME/10 + '%');
     if (!left) wrong('Süre doldu.', true);
   };
@@ -246,7 +283,7 @@ function next(){
 
 // harfi boyar, kısa süre gösterip sıradakine geçer
 function advance(color){
-  clearInterval(timer); G.busy = true;
+  clearInterval(timer); au.pause(); G.busy = true;
   G.marks[G.i] = color; strip();
   const game = G;
   setTimeout(() => { if (G !== game || G.over) return; G.i++; G.p = (G.p+1) % G.n; next(); }, 800);
@@ -256,7 +293,7 @@ function wrong(why, timeout){
   if (!G || G.over) return;
   if (G.mode === 'abc') {
     const ex = [...G.songs.values()].find(s => first(s.t) === G.letters[G.i]);
-    say(why + ' Örnek: ' + ex.t);
+    say(why + (G.hint ? ' Çalan şarkı: ' + G.hint.t : ' Örnek: ' + ex.t));
     advance('no');
   } else if (timeout) {
     G.marks[G.i] = 'no'; strip();
@@ -278,8 +315,8 @@ function paint(url){
     if (!G || G.art !== url) return;
     const c = document.createElement('canvas').getContext('2d');
     c.drawImage(img, 0, 0, 1, 1);
-    const rgb = [...c.getImageData(0,0,1,1).data].slice(0,3).map(v => Math.round(v*.6 + 255*.4));
-    document.body.style.background = 'rgb(' + rgb + ')';
+    const rgb = [...c.getImageData(0,0,1,1).data].slice(0,3).map(v => Math.round(v*.5));
+    document.body.style.setProperty('--c', rgb);
   };
   img.src = url;
 }
@@ -312,11 +349,11 @@ async function submit(){
   $('cover').src = s.art || $('photo').src;
   if (s.art) paint(s.art);
   $('left').className = ''; void $('left').offsetWidth; $('left').className = 'show';
-  advance('ok');
+  confetti(); advance('ok');
 }
 
 function end(keep){
-  clearInterval(timer); G.over = true;
+  clearInterval(timer); au.pause(); $('play').hidden = true; $('time').classList.remove('low'); G.over = true;
   $('guess').hidden = true;
   const [a,b] = G.score;
   const result = G.n === 1 ? 'Puanın: ' + a : a + ' - ' + b + (G.mode === 'abc' ? (a === b ? ', berabere!' : ', ' + (a > b ? 1 : 2) + '. oyuncu kazandı!') : '');
@@ -325,13 +362,16 @@ function end(keep){
 }
 
 $('send').onclick = submit;
+$('play').onclick = play;
+$('vol').oninput = e => { au.volume = +e.target.value; au.muted = false; $('mute').textContent = au.volume ? '🔊' : '🔇'; };
+$('mute').onclick = () => { au.muted = !au.muted; $('mute').textContent = au.muted ? '🔇' : '🔊'; };
 $('pass').onclick = () => G.busy || wrong('Pas.', true);
 $('answer').onkeydown = e => { if (e.key === 'Enter') submit(); };
 $('query').onkeydown = e => { if (e.key === 'Enter') $('start').click(); };
 $('again').onclick = () => {
-  clearInterval(timer); G = null;
+  clearInterval(timer); au.pause(); G = null;
   $('setup').hidden = false; $('game').hidden = true; $('again').hidden = true;
-  document.body.style.background = ''; say('');
+  document.body.style.removeProperty('--c'); say('');
 };
 </script>
 </body>
