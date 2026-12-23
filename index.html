@@ -4,74 +4,66 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Şarkı Kapışması</title>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@800&family=Manrope:wght@500;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
-:root{--c:54,32,110;--hot:#ff4f8b;--sun:#ffc857;--glass:rgba(255,255,255,.1);--edge:rgba(255,255,255,.18);color-scheme:dark}
+:root{--c:255,112,67;--ink:#17120f;--paper:#fff6e6;--red:#ff4a3d;--green:#3ddc84;--yellow:#ffd23f;--hard:6px 6px 0 var(--ink);color-scheme:light}
 *{box-sizing:border-box}[hidden]{display:none!important}
-@property --c1{syntax:'<color>';inherits:false;initial-value:#36206e}
-body{margin:0;min-height:100vh;color:#fff;font:500 16px/1.5 Manrope,system-ui,sans-serif;overflow-x:hidden;--c1:rgb(var(--c));background:radial-gradient(120% 90% at 50% 0,var(--c1),#0b0818 75%) fixed #0b0818;transition:--c1 1.2s}
-body::before,body::after{content:'';position:fixed;width:55vmax;height:55vmax;border-radius:50%;filter:blur(90px);opacity:.28;z-index:-1;animation:drift 14s ease-in-out infinite alternate}
-body::before{background:var(--hot);left:-25vmax;top:30%}
-body::after{background:#4b6bff;right:-25vmax;top:-20%;animation-delay:-7s}
-h1,h2,.f{font-family:Unbounded,system-ui,sans-serif;font-weight:800;margin:0;text-align:center;letter-spacing:-.02em}
-input,button{font:inherit;color:#fff;border:1px solid var(--edge);border-radius:18px;padding:14px 20px;background:var(--glass);backdrop-filter:blur(14px)}
-button{cursor:pointer;font-weight:800;transition:transform .15s,background .2s}
-button:hover{transform:translateY(-3px);background:rgba(255,255,255,.2)}button:active{transform:scale(.96)}
-input::placeholder{color:#ffffffa6}
-.go,.on{background:linear-gradient(120deg,var(--hot),#8b5cff)!important;border-color:transparent}
-:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-#sound{position:fixed;right:12px;bottom:12px;z-index:9;display:flex;gap:8px;align-items:center;padding:6px 12px 6px 6px;border-radius:99px;background:#0b0818cc;border:1px solid var(--edge)}
-#sound button{padding:6px 12px;border-radius:99px}#vol{width:100px;padding:0;accent-color:var(--hot)}
-#setup{max-width:620px;margin:auto;padding:36px 16px 90px;display:grid;gap:16px;text-align:center;animation:up .7s}
-h1{font-size:clamp(2.1rem,8vw,3.8rem);line-height:1.1;text-shadow:0 8px 40px #ff4f8b88}
-.disc{border-radius:50%;background:conic-gradient(#fff0,#fff3,#fff0 25%,#fff0 50%,#fff3,#fff0 75%),repeating-radial-gradient(#0c0c10 0 2px,#24242c 3px 4px);position:relative;animation:spin 3s linear infinite;box-shadow:0 20px 50px #000a}
-.disc::after{content:'';position:absolute;inset:33%;border-radius:50%;background:radial-gradient(#0b0818 0 9%,var(--sun) 10% 45%,var(--hot) 46%)}
-#setup .disc{width:170px;height:170px;margin:auto}
-.pick{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.pick small{display:block;font-weight:500;opacity:.8}
-#modes button{padding:22px 12px;font:800 1.15rem Unbounded,sans-serif}#modes small{font:500 .85rem Manrope,sans-serif;margin-top:6px}
-#query{text-align:center;font-size:1.15rem}
-#choices{display:grid;gap:8px}#choices button{animation:up .4s}
-#game{max-width:1100px;margin:auto;padding:16px}
-#strip{display:flex;justify-content:center;align-items:center;gap:3vw;min-height:210px}
-#strip i{font:800 clamp(1.1rem,3.5vw,2.2rem) Unbounded,sans-serif;font-style:normal;width:min(92px,13vw);aspect-ratio:1;border-radius:50%;background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(12px);display:grid;place-items:center;animation:slide .45s}
-#strip i.now{width:min(190px,32vw);font-size:clamp(2rem,8vw,4.4rem);border:9px solid transparent;background:linear-gradient(#1b1533,#1b1533) padding-box,conic-gradient(var(--sun),var(--hot) var(--t),#ffffff22 0) border-box;box-shadow:0 0 60px #ff4f8b66}
-#strip i.ok{background:linear-gradient(150deg,#6dffae,#12a95c);color:#04210f;box-shadow:0 0 34px #45e08a99}
-#strip i.no{background:linear-gradient(150deg,#ff7a85,#d9203a);box-shadow:0 0 34px #ff4d5e99;animation:shake .4s}
-#strip i.now.ok,#strip i.now.no{border-color:#fff}
-.board{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;align-items:center;min-height:350px}
-.board>div{min-width:0}
-#left{text-align:center;visibility:hidden}#left.show{visibility:visible}
-.sleeve{position:relative;width:82%}
-.sleeve .disc{position:absolute;width:90%;aspect-ratio:1;top:5%;left:5%;translate:24% 0;animation-play-state:paused}
-#cover{position:relative;display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:24px;box-shadow:0 24px 60px #000b}
-.show #cover{animation:flip .8s cubic-bezier(.2,1.4,.4,1)}
-.show .sleeve .disc{animation:out .9s,spin 3s linear infinite}
-.playing .disc{animation-play-state:running!important}
-#song{margin-top:18px;font-size:1.1rem}
-#mid{text-align:center}
-#time{font-size:5rem;line-height:1}#time.low{color:var(--hot);animation:beat 1s infinite}
-#turn,#score{margin-top:6px}#score{font:800 1.3rem Unbounded,sans-serif;color:var(--sun)}
-.eq{display:flex;justify-content:center;gap:5px;height:46px;align-items:center;margin:14px 0}
-.eq b{width:6px;height:6px;border-radius:9px;background:linear-gradient(var(--sun),var(--hot))}
-.playing .eq b{animation:eq .6s ease-in-out infinite alternate}
-.eq b:nth-child(2n){animation-delay:-.4s!important}.eq b:nth-child(3n){animation-delay:-.2s!important}.eq b:nth-child(5n){animation-delay:-.55s!important}
-#photo{width:74%;aspect-ratio:1;border-radius:50%;object-fit:cover;display:block;margin:auto;border:6px solid #ffffff30;box-shadow:0 20px 60px #000a}
-.playing #photo{animation:beat 1.2s infinite}
-h2{font-size:clamp(1.3rem,3vw,2.2rem);margin-top:16px}
-.guess{display:flex;gap:10px;max-width:760px;margin:24px auto 8px}
-#answer{flex:1;min-width:0;text-align:center;font-size:1.25rem;border-radius:99px}
-#msg{text-align:center;font-weight:800;min-height:1.5em}
-.bit{position:fixed;left:50%;top:22%;width:10px;height:14px;pointer-events:none;animation:burst 1s ease-out forwards}
-@keyframes spin{to{rotate:360deg}}@keyframes up{from{opacity:0;transform:translateY(30px)}}
-@keyframes slide{from{transform:translateX(50px) scale(.8);opacity:.3}}
-@keyframes flip{from{transform:perspective(700px) rotateY(100deg) scale(.6);opacity:0}}
-@keyframes out{from{translate:0 0}}@keyframes eq{to{height:44px}}
-@keyframes beat{50%{transform:scale(1.05)}}
-@keyframes shake{25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
-@keyframes drift{to{transform:translate(12vw,-10vh) scale(1.2)}}
-@keyframes burst{to{transform:translate(var(--x),var(--y)) rotate(600deg);opacity:0}}
-@media(max-width:700px){.board{grid-template-columns:1fr 1fr;min-height:0;gap:14px}#mid{grid-column:1/-1;order:-1}#time{font-size:3rem}.eq{margin:4px;height:44px}#strip{min-height:150px}#song{font-size:.85rem}.guess{flex-wrap:wrap}#answer{flex-basis:100%}.guess button{flex:1}#game{padding-bottom:70px}}
+body{margin:0;min-height:100vh;overflow-x:hidden;color:var(--ink);font:600 16px/1.4 'Bricolage Grotesque',system-ui,sans-serif;background:radial-gradient(#0000001f 2px,#0000 2.5px) 0 0/22px 22px,rgb(var(--c));transition:background-color 1s}
+h1,h2,.f{margin:0;font-weight:800;text-align:center;letter-spacing:-.03em}
+input,button{font:inherit;color:var(--ink);background:var(--paper);border:3px solid var(--ink);border-radius:14px;padding:13px 18px;box-shadow:var(--hard)}
+button{cursor:pointer;font-weight:800;transition:transform .12s,box-shadow .12s}
+button:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--ink)}
+button:active{transform:translate(5px,5px);box-shadow:1px 1px 0 var(--ink)}
+.on{background:var(--yellow)}.go{background:var(--ink);color:var(--paper);box-shadow:6px 6px 0 #0006}
+:focus-visible{outline:4px solid #2f5bff;outline-offset:3px}
+#sound{position:fixed;left:12px;bottom:12px;z-index:9;display:flex;gap:10px;align-items:center;padding:6px 14px 6px 6px;background:var(--paper);border:3px solid var(--ink);border-radius:99px}
+#sound button{padding:4px 10px;box-shadow:none;border-radius:99px}#vol{width:90px;padding:0;box-shadow:none;accent-color:var(--ink)}
+#setup{max-width:680px;margin:auto;padding:28px 16px 100px;display:grid;gap:18px;animation:drop .6s cubic-bezier(.2,1.5,.4,1)}
+h1{font-size:clamp(3.4rem,15vw,7rem);line-height:.86;color:var(--paper);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:8px 8px 0 var(--ink);rotate:-3deg;margin:6px 0 10px}
+#setup>.disc{width:130px;height:130px;margin:auto}
+.disc{position:relative;border-radius:50%;background:repeating-radial-gradient(var(--ink) 0 3px,#3a322d 4px 5px);border:3px solid var(--ink);animation:spin 2.4s linear infinite}
+.disc::after{content:'';position:absolute;inset:32%;border-radius:50%;background:radial-gradient(var(--paper) 0 12%,var(--yellow) 13%);border-left:8px solid var(--red)}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pick small{display:block;font-weight:600;margin-top:4px}
+#modes button{padding:24px 10px;font-size:1.7rem;rotate:-1.5deg}#modes button+button{rotate:1.5deg}#modes small{font-size:.9rem}
+#query{text-align:center;font-size:1.25rem;width:100%}
+#choices{display:grid;gap:12px}#choices button{animation:drop .4s}
+#game{max-width:1120px;margin:auto;padding:12px 16px 90px}
+#strip{display:flex;justify-content:center;align-items:center;gap:2.5vw;min-height:200px}
+#strip i{font-style:normal;font-weight:800;font-size:clamp(1.3rem,4vw,2.6rem);width:min(90px,13vw);aspect-ratio:1;border-radius:50%;background:var(--paper);border:3px solid var(--ink);box-shadow:var(--hard);display:grid;place-items:center;animation:roll .45s}
+#strip i.now{width:min(180px,31vw);font-size:clamp(2.6rem,10vw,6rem);border-width:5px;background:radial-gradient(closest-side,var(--paper) 80%,#0000 81%),conic-gradient(var(--ink) var(--t),var(--yellow) 0)}
+#strip i.ok{background:var(--green)!important}#strip i.no{background:var(--red)!important;animation:shake .4s}
+.board{display:grid;grid-template-columns:1.25fr .9fr 1fr;gap:24px;align-items:center;min-height:360px}
+.board>div{min-width:0;text-align:center}
+#left{visibility:hidden}#left.show{visibility:visible;animation:drop .7s cubic-bezier(.2,1.5,.4,1)}
+.sleeve{position:relative;width:100%;aspect-ratio:1.15;background:#2b2420;border:4px solid var(--ink);border-radius:26px;box-shadow:var(--hard)}
+.sleeve .disc{position:absolute;height:88%;aspect-ratio:1;left:5%;top:6%;animation-play-state:paused}
+.sleeve .disc::after{display:none}
+#cover{position:absolute;inset:25%;width:50%;height:50%;border-radius:50%;object-fit:cover;border:3px solid var(--ink)}
+.disc i{position:absolute;inset:47%;border-radius:50%;background:var(--paper);z-index:1}
+.arm{position:absolute;right:11%;top:8%;width:10px;height:62%;background:var(--paper);border:2px solid var(--ink);border-radius:9px;transform-origin:50% 8px;transform:rotate(-8deg);transition:transform .8s}
+.arm::before{content:'';position:absolute;left:-12px;top:-8px;width:30px;height:30px;border-radius:50%;background:var(--yellow);border:3px solid var(--ink)}
+.arm::after{content:'';position:absolute;left:-6px;bottom:-8px;width:18px;height:30px;border-radius:5px;background:var(--red);border:3px solid var(--ink)}
+.playing .arm{transform:rotate(30deg)}.playing .disc{animation-play-state:running!important}
+#song,h2,#mid,#msg:not(:empty){background:var(--paper);border:3px solid var(--ink);border-radius:18px;box-shadow:var(--hard)}
+#song{margin-top:18px;padding:10px;font-size:1.3rem}
+#mid{padding:16px 8px;rotate:-2deg}
+#time{font-size:6rem;line-height:1;font-variant-numeric:tabular-nums}#time.low{color:var(--red);animation:beat 1s infinite}
+#score{font-size:1.6rem;font-weight:800}
+.eq{display:flex;justify-content:center;align-items:end;gap:4px;height:36px;margin:8px 0;visibility:hidden}.playing .eq{visibility:visible}
+.eq b{width:8px;height:8px;background:var(--ink);animation:eq .5s ease-in-out infinite alternate}
+.eq b:nth-child(2n){animation-delay:-.35s}.eq b:nth-child(3n){animation-delay:-.15s}
+#photo{width:78%;aspect-ratio:1;object-fit:cover;border-radius:50%;border:5px solid var(--ink);box-shadow:10px 10px 0 var(--ink);display:block;margin:auto;rotate:3deg}
+h2{font-size:clamp(1.3rem,3.4vw,2.4rem);margin-top:18px;padding:8px;rotate:-2deg}
+.guess{display:flex;gap:14px;max-width:780px;margin:30px auto 16px}
+#answer{flex:1;min-width:0;text-align:center;font-size:1.4rem}
+#msg{width:fit-content;max-width:92%;margin:10px auto}#msg:not(:empty){padding:8px 18px}
+.bit{position:fixed;left:50%;top:25%;width:14px;height:14px;border:2px solid var(--ink);pointer-events:none;animation:burst 1s ease-out forwards}
+@keyframes spin{to{rotate:360deg}}@keyframes drop{from{opacity:0;transform:translateY(-60px) scale(.9)}}
+@keyframes roll{from{transform:translateX(70px) rotate(90deg)}}@keyframes eq{to{height:34px}}
+@keyframes beat{50%{scale:1.12}}@keyframes shake{25%{translate:-14px}75%{translate:14px}}
+@keyframes burst{to{transform:translate(var(--x),var(--y)) rotate(700deg);opacity:0}}
+@media(max-width:700px){.board{grid-template-columns:1fr 1fr;min-height:0;gap:14px}#mid{grid-column:1/-1;order:-1}#time{font-size:3.4rem}#strip{min-height:150px}#song{font-size:.9rem}.guess{flex-wrap:wrap}#answer{flex-basis:100%}.guess button{flex:1}.arm{width:7px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -95,7 +87,7 @@ h2{font-size:clamp(1.3rem,3vw,2.2rem);margin-top:16px}
   <div id="strip"></div>
   <div class="board">
     <div id="left">
-      <div class="sleeve"><div class="disc"></div><img id="cover" alt="Albüm kapağı"></div>
+      <div class="sleeve"><div class="disc"><img id="cover" alt="Albüm kapağı"><i></i></div><div class="arm"></div></div>
       <div id="song" class="f"></div>
     </div>
     <div id="mid"><div id="time" class="f"></div><div class="eq"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div><button id="play" hidden>Müziği başlat</button><div id="turn"></div><div id="score"></div></div>
@@ -122,16 +114,17 @@ const first = t => t.charAt(0).toLocaleUpperCase('tr');
 const hasWord = (t, w) => (' ' + norm(t)).includes(' ' + norm(w));
 const say = t => $('msg').textContent = t;
 let G, timer, mode = 'abc', count = 1;
-const au = new Audio(); au.loop = true; au.volume = .6;
+const au = new Audio(); au.volume = .6;
 au.onplaying = () => document.body.classList.add('playing');
 au.onpause = () => document.body.classList.remove('playing');
 const play = () => au.play().then(() => $('play').hidden = true).catch(e => { if (e.name === 'NotAllowedError') $('play').hidden = false; });
-// süre boyunca ipucu olarak bu harfe (veya kelimeye) uyan bir şarkı çalar
-function hint(){
-  const list = [...G.songs].filter(([k, s]) => s.pre && (G.mode === 'abc' ? first(s.t) === G.letters[G.i] : !G.used.has(k)));
-  G.hint = list.length ? list[Math.floor(Math.random()*list.length)][1] : null;
-  au.pause(); $('play').hidden = true;
-  if (G.hint) { au.src = G.hint.pre; play(); }
+// doğru bilinen şarkı 15 saniye çalar
+let stopT;
+function playSong(s){
+  clearTimeout(stopT); au.pause(); $('play').hidden = true;
+  if (!s.pre) return;
+  au.src = s.pre; play();
+  stopT = setTimeout(() => au.pause(), TIME*1000);
 }
 function confetti(){
   for (let i = 0; i < 36; i++) {
@@ -269,7 +262,7 @@ function next(){
   G.busy = false; strip();
   $('turn').textContent = G.n === 2 ? 'Sıra ' + (G.p+1) + '. oyuncuda' : 'Süre işliyor';
   $('score').textContent = G.n === 2 ? G.score[0] + ' - ' + G.score[1] : 'Puan: ' + G.score[0];
-  $('answer').value = ''; $('answer').focus(); hint();
+  $('answer').value = ''; $('answer').focus();
   const stop = Date.now() + TIME*1000;
   const tick = () => {
     const left = Math.max(0, stop - Date.now());
@@ -283,7 +276,7 @@ function next(){
 
 // harfi boyar, kısa süre gösterip sıradakine geçer
 function advance(color){
-  clearInterval(timer); au.pause(); G.busy = true;
+  clearInterval(timer); G.busy = true;
   G.marks[G.i] = color; strip();
   const game = G;
   setTimeout(() => { if (G !== game || G.over) return; G.i++; G.p = (G.p+1) % G.n; next(); }, 800);
@@ -293,7 +286,7 @@ function wrong(why, timeout){
   if (!G || G.over) return;
   if (G.mode === 'abc') {
     const ex = [...G.songs.values()].find(s => first(s.t) === G.letters[G.i]);
-    say(why + (G.hint ? ' Çalan şarkı: ' + G.hint.t : ' Örnek: ' + ex.t));
+    say(why + ' Örnek: ' + ex.t);
     advance('no');
   } else if (timeout) {
     G.marks[G.i] = 'no'; strip();
@@ -315,7 +308,7 @@ function paint(url){
     if (!G || G.art !== url) return;
     const c = document.createElement('canvas').getContext('2d');
     c.drawImage(img, 0, 0, 1, 1);
-    const rgb = [...c.getImageData(0,0,1,1).data].slice(0,3).map(v => Math.round(v*.5));
+    const rgb = [...c.getImageData(0,0,1,1).data].slice(0,3).map(v => Math.round(v*.75 + 255*.25));
     document.body.style.setProperty('--c', rgb);
   };
   img.src = url;
@@ -349,11 +342,11 @@ async function submit(){
   $('cover').src = s.art || $('photo').src;
   if (s.art) paint(s.art);
   $('left').className = ''; void $('left').offsetWidth; $('left').className = 'show';
-  confetti(); advance('ok');
+  confetti(); advance('ok'); playSong(s);
 }
 
 function end(keep){
-  clearInterval(timer); au.pause(); $('play').hidden = true; $('time').classList.remove('low'); G.over = true;
+  clearInterval(timer); $('time').classList.remove('low'); G.over = true;
   $('guess').hidden = true;
   const [a,b] = G.score;
   const result = G.n === 1 ? 'Puanın: ' + a : a + ' - ' + b + (G.mode === 'abc' ? (a === b ? ', berabere!' : ', ' + (a > b ? 1 : 2) + '. oyuncu kazandı!') : '');
@@ -369,7 +362,7 @@ $('pass').onclick = () => G.busy || wrong('Pas.', true);
 $('answer').onkeydown = e => { if (e.key === 'Enter') submit(); };
 $('query').onkeydown = e => { if (e.key === 'Enter') $('start').click(); };
 $('again').onclick = () => {
-  clearInterval(timer); au.pause(); G = null;
+  clearInterval(timer); clearTimeout(stopT); au.pause(); $('play').hidden = true; G = null;
   $('setup').hidden = false; $('game').hidden = true; $('again').hidden = true;
   document.body.style.removeProperty('--c'); say('');
 };
