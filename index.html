@@ -4,115 +4,182 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Şarkı Kapışması</title>
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f2f0fa;--card:#fff;--ink:#1d1842;--line:#1d1842;--a:#ffcb3d;--b:#5a46e0;--bt:#fff;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#17132f;--card:#241f47;--ink:#f1eeff;--line:#8d80e8;color-scheme:dark}}
+:root{--bg:#f4f5f8;--g:#c8d0da;color-scheme:light}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
-main{max-width:560px;margin:auto;padding:24px 16px}
-h1{font-size:2.4rem;line-height:1.05;margin:0 0 20px}
-section{display:grid;gap:12px}
-input,select,button{font:inherit;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--bg);color:#000;font:17px/1.4 system-ui,sans-serif;transition:background .8s}
+h1,h2,.f{font-family:'Abril Fatface',serif;font-weight:400;margin:0;text-align:center}
+input,button{font:inherit;border:0;border-radius:99px;padding:14px 20px;background:var(--g);color:#000}
 button{cursor:pointer;font-weight:700}
-button.main{background:var(--b);color:var(--bt)}
-:focus-visible{outline:3px solid var(--a);outline-offset:2px}
-.letter{justify-self:center;width:170px;height:170px;border-radius:50%;background:var(--a);color:#1d1842;display:grid;place-items:center;font-size:5rem;font-weight:800;border:14px double #1d1842;overflow:hidden}
-.letter.word{font-size:1.6rem;padding:8px;text-align:center}
-.row{display:flex;justify-content:space-between;gap:12px;font-weight:700}
-ol{margin:0;padding-left:22px}
-[hidden]{display:none}
+.on,.go{background:#000;color:#fff}
+:focus-visible{outline:3px solid #5a46e0;outline-offset:2px}
+#setup{max-width:620px;margin:auto;padding:32px 16px;display:grid;gap:16px;text-align:center}
+h1{font-size:clamp(2.6rem,9vw,4.4rem)}
+.disc{border-radius:50%;background:repeating-radial-gradient(#111 0 3px,#2b2b2b 4px 5px);position:relative;animation:spin 3s linear infinite}
+.disc::after{content:'';position:absolute;inset:34%;border-radius:50%;background:#ff3131;border-left:10px solid #ffcb3d}
+#setup .disc{width:150px;height:150px;margin:auto}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick button{border-radius:24px}
+.pick small{display:block;font-weight:400}
+#choices{display:grid;gap:8px}
+#game{max-width:1100px;margin:auto;padding:16px}
+#strip{display:flex;justify-content:center;align-items:center;gap:3vw;min-height:200px}
+#strip i{width:min(100px,13vw);aspect-ratio:1;border-radius:50%;background:var(--g);display:grid;place-items:center;font:700 clamp(1.3rem,4vw,2.6rem) Arial,sans-serif}
+#strip i.now{width:min(200px,32vw);font-size:clamp(2rem,8vw,4.6rem);border:8px solid transparent;background:linear-gradient(var(--g),var(--g)) padding-box,conic-gradient(#000 var(--t),#fff 0) border-box}
+#strip i.ok{background:#7ed957}
+#strip i.no{background:#ff3131}
+#strip i.now.ok,#strip i.now.no{border-color:#fff}
+.board{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;align-items:center;min-height:360px}
+#left{text-align:center;visibility:hidden}
+#left.show{visibility:visible}
+.sleeve{position:relative;width:85%}
+.sleeve .disc{position:absolute;width:88%;aspect-ratio:1;top:6%;left:6%;translate:22% 0}
+#cover{position:relative;display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:36px;background:var(--g)}
+.show #cover{animation:pop .6s}
+.show .sleeve .disc{animation:out .8s,spin 3s linear infinite}
+#song{background:var(--g);border-radius:99px;padding:8px;margin-top:20px;font-size:1.4rem}
+.eq{display:flex;justify-content:center;gap:4px;height:30px;align-items:end;margin-top:8px}
+.eq b{width:7px;background:#000;animation:eq .7s infinite alternate}
+.eq b:nth-child(2n){animation-delay:-.4s}.eq b:nth-child(3n){animation-delay:-.2s}
+#mid{text-align:center;font-size:1.2rem}
+#time{font-size:4rem}
+#photo{width:80%;aspect-ratio:1;border-radius:50%;object-fit:cover;background:var(--g);display:block;margin:auto}
+h2{font-size:clamp(1.6rem,4vw,3rem)}
+.guess{display:flex;gap:8px;max-width:760px;margin:24px auto}
+#answer{flex:1;min-width:0;text-align:center;font-size:1.3rem}
+#msg{text-align:center;font-weight:700;min-height:1.5em}
+@keyframes spin{to{rotate:360deg}}
+@keyframes pop{from{scale:.4;rotate:-12deg;opacity:0}}
+@keyframes out{from{translate:0 0}}
+@keyframes eq{from{height:5px}to{height:30px}}
+@media(max-width:700px){.board{grid-template-columns:1fr 1fr;min-height:0}#mid{grid-column:1/-1;order:-1}#time{font-size:2.6rem}#strip{min-height:140px}h2{font-size:1.5rem}#song{font-size:1rem}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
 <main>
-<h1>Şarkı Kapışması</h1>
-
 <section id="setup">
-  <label>Oyun
-    <select id="mode"><option value="abc">Alfabe oyunu</option><option value="word">Kelime oyunu</option></select>
-  </label>
-  <label>Oyuncu sayısı
-    <select id="count"><option value="1">Tek kişi</option><option value="2">İki kişi (sırayla)</option></select>
-  </label>
-  <input id="query" placeholder="Sanatçı adı" aria-label="Sanatçı adı veya kelime">
-  <button class="main" id="start">Oyunu kur</button>
-  <div id="choices" style="display:grid;gap:8px"></div>
+  <div class="disc"></div>
+  <h1>Şarkı Kapışması</h1>
+  <div class="pick" id="modes">
+    <button class="on" data-v="abc">Alfabe<small>Harf harf şarkı bul</small></button>
+    <button data-v="word">Kelime<small>Adında kelime geçsin</small></button>
+  </div>
+  <div class="pick" id="counts"><button class="on" data-v="1">Tek kişi</button><button data-v="2">İki kişi</button></div>
+  <input id="query" placeholder="Sanatçı adı yaz" aria-label="Sanatçı adı veya kelime">
+  <button class="go" id="start">Plağı koy</button>
+  <div id="choices"></div>
 </section>
 
 <section id="game" hidden>
-  <div class="row"><span id="turn"></span><span id="time"></span></div>
-  <div class="letter" id="big"></div>
-  <div class="row" id="score"></div>
-  <input id="answer" placeholder="Şarkının adını yaz" aria-label="Şarkının adı" autocomplete="off">
-  <button class="main" id="send">Cevabı gönder</button>
-  <button id="pass">Pas geç</button>
+  <div id="strip"></div>
+  <div class="board">
+    <div id="left">
+      <div class="sleeve"><div class="disc"></div><img id="cover" alt="Albüm kapağı"></div>
+      <div id="song" class="f"></div>
+      <div class="eq"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
+    </div>
+    <div id="mid"><div id="time" class="f"></div><div id="turn"></div><div id="score"></div></div>
+    <div><img id="photo" alt=""><h2 id="name"></h2></div>
+  </div>
+  <div class="guess" id="guess">
+    <input id="answer" placeholder="Tahminini yaz" aria-label="Tahmin" autocomplete="off">
+    <button class="go" id="send">Gönder</button>
+    <button id="pass">Pas</button>
+  </div>
 </section>
-
 <p id="msg" role="status"></p>
-<ol id="log"></ol>
-<button id="again" hidden>Yeni oyun</button>
+<p style="text-align:center"><button id="again" hidden>Ana ekrana dön</button></p>
 </main>
 
 <script>
-// iTunes'un bulamadığı şarkıları buraya ekleyebilirsin: "sanatçı adı": ["Şarkı 1","Şarkı 2"]
+// Eksik şarkılar için: "sanatçı adı": ["Şarkı 1","Şarkı 2"]
 const EXTRA = {};
-const TIME = 30;
+const TIME = 15;
 const $ = id => document.getElementById(id);
-const low = s => s.toLocaleLowerCase('tr');
-const norm = s => low(s).replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
-// remix, canlı gibi ekleri atar
+const norm = s => s.toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const clean = s => s.replace(/\s*[\(\[].*?[\)\]]/g,'').replace(/\s+-\s+.*$/,'').trim();
-let G, timer;
+const first = t => t.charAt(0).toLocaleUpperCase('tr');
+const hasWord = (t, w) => (' ' + norm(t)).includes(' ' + norm(w));
+const say = t => $('msg').textContent = t;
+let G, timer, mode = 'abc', count = 1;
 
-// JSONP: tarayıcı kısıtlarına takılmadan iTunes'a sorar
-function itunes(path, params){
+function jsonp(url, params){
   return new Promise((ok, fail) => {
     const name = 'cb' + Date.now() + Math.floor(Math.random()*1e6);
     const s = document.createElement('script');
     const done = () => { clearTimeout(t); s.remove(); window[name] = () => {}; };
-    const t = setTimeout(() => { done(); fail(); }, 10000);
-    window[name] = d => { done(); ok(d.results); };
+    const t = setTimeout(() => { done(); fail(); }, 8000);
+    window[name] = d => { done(); ok(d); };
     s.onerror = () => { done(); fail(); };
-    s.src = 'https://itunes.apple.com/' + path + '?' + new URLSearchParams({...params, country:'TR', callback:name});
+    s.src = url + '?' + new URLSearchParams({...params, callback:name});
     document.head.append(s);
   });
 }
+const itunes = async (path, p) => (await jsonp('https://itunes.apple.com/' + path, {...p, country:'TR'})).results;
+const songSearch = (term, attribute, limit) => itunes('search', {term, attribute, limit, media:'music', entity:'song'});
+
 function addSongs(map, list){
-  for (const title of list) {
-    const c = clean(title), k = norm(c);
-    if (k && !map.has(k)) map.set(k, c);
+  for (const s of list) {
+    if (!s.trackName) continue;
+    const t = clean(s.trackName), k = norm(t);
+    if (k && !map.has(k)) map.set(k, {t, art:(s.artworkUrl100 || '').replace('100x100', '600x600')});
   }
 }
-const say = t => $('msg').textContent = t;
 
-$('mode').onchange = () => {
-  $('query').placeholder = $('mode').value === 'abc' ? 'Sanatçı adı' : 'Kelime (örneğin aşk)';
+// iki metin arasındaki harf hatası sayısı
+function dist(a, b){
+  let p = [...Array(b.length+1).keys()];
+  for (let i = 1; i <= a.length; i++) {
+    const c = [i];
+    for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j]+1, c[j-1]+1, p[j-1] + (a[i-1] !== b[j-1]));
+    p = c;
+  }
+  return p[b.length];
+}
+// tam eşleşme yoksa 1-2 harf hatalı en yakın şarkıyı bulur
+function match(k, keys){
+  let best = null, score = 3;
+  for (const x of keys) {
+    const d = dist(k, x), max = x.length <= 3 ? 0 : x.length <= 5 ? 1 : 2;
+    if (d <= max && d < score) { best = x; score = d; }
+  }
+  return best;
+}
+
+for (const id of ['modes', 'counts']) $(id).onclick = e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  for (const x of $(id).children) x.classList.toggle('on', x === b);
+  if (id === 'counts') return count = +b.dataset.v;
+  mode = b.dataset.v;
+  $('query').placeholder = mode === 'abc' ? 'Sanatçı adı yaz' : 'Bir kelime yaz (örneğin aşk)';
   $('choices').replaceChildren();
 };
 
 $('start').onclick = async () => {
   const q = $('query').value.trim();
-  if (!q) return say($('mode').value === 'abc' ? 'Bir sanatçı adı yaz.' : 'Bir kelime yaz.');
+  if (!norm(q)) return say('Önce kutuya yaz.');
   say('Aranıyor…'); $('start').disabled = true; $('choices').replaceChildren();
   try {
-    if ($('mode').value === 'word') {
-      if (!norm(q)) return say('Harf içeren bir kelime yaz.');
-      const r = await itunes('search', {term:q, media:'music', entity:'song', attribute:'songTerm', limit:200});
+    if (mode === 'word') {
       const songs = new Map();
-      addSongs(songs, r.map(x => x.trackName).filter(t => hasWord(clean(t), q)));
-      begin('word', q, songs);
+      addSongs(songs, (await songSearch(q, 'songTerm', 200)).filter(s => hasWord(clean(s.trackName || ''), q)));
+      begin(q, songs);
     } else {
-      const artists = await itunes('search', {term:q, media:'music', entity:'musicArtist', limit:5});
-      if (!artists.length) return say('Sanatçı bulunamadı. Yazımı kontrol et.');
+      const list = await itunes('search', {term:q, media:'music', entity:'musicArtist', limit:5});
+      if (!list.length) return say('Sanatçı bulunamadı. Yazımı kontrol et.');
       say('Hangi sanatçı?');
-      for (const a of artists) {
+      for (const a of list) {
         const b = document.createElement('button');
         b.textContent = a.artistName + (a.primaryGenreName ? ' (' + a.primaryGenreName + ')' : '');
         b.onclick = () => loadArtist(a);
         $('choices').append(b);
       }
     }
-  } catch { say('iTunes’a ulaşılamadı. Biraz bekleyip tekrar dene.'); }
+  } catch { say('iTunes’a ulaşılamadı. Biraz sonra tekrar dene.'); }
   finally { $('start').disabled = false; }
 };
 
@@ -121,97 +188,150 @@ async function loadArtist(a){
   try {
     const [x, y] = await Promise.all([
       itunes('lookup', {id:a.artistId, entity:'song', limit:200}),
-      itunes('search', {term:a.artistName, media:'music', entity:'song', attribute:'artistTerm', limit:200})
+      songSearch(a.artistName, 'artistTerm', 200)
     ]);
     const songs = new Map();
-    addSongs(songs, [...x, ...y].filter(s => s.trackName && s.artistId === a.artistId).map(s => s.trackName));
-    for (const [n, list] of Object.entries(EXTRA)) if (norm(n) === norm(a.artistName)) addSongs(songs, list);
+    addSongs(songs, [...x, ...y].filter(s => s.artistId === a.artistId));
+    for (const [n, list] of Object.entries(EXTRA)) if (norm(n) === norm(a.artistName)) addSongs(songs, list.map(trackName => ({trackName})));
     if (!songs.size) return say('Bu sanatçının şarkısı bulunamadı.');
-    begin('abc', a.artistName, songs);
+    // sanatçı fotoğrafı Deezer'dan; bulunamazsa albüm kapağı
+    let photo = [...songs.values()][0].art;
+    try {
+      const d = await jsonp('https://api.deezer.com/search/artist', {q:a.artistName, output:'jsonp'});
+      const hit = d.data.find(v => norm(v.name) === norm(a.artistName));
+      if (hit) photo = hit.picture_big;
+    } catch {}
+    begin(a.artistName, songs, photo);
   } catch { say('Şarkılar yüklenemedi. Tekrar dene.'); }
 }
 
-const first = t => t.charAt(0).toLocaleUpperCase('tr');
-const hasWord = (title, word) => (' ' + norm(title)).includes(' ' + norm(word));
-
-function begin(mode, subject, songs){
-  const letters = [...new Set([...songs.values()].map(first).filter(c => /\p{L}/u.test(c)))].sort(new Intl.Collator('tr').compare);
+function begin(subject, songs, photo){
+  const letters = [...new Set([...songs.values()].map(s => first(s.t)).filter(c => /\p{L}/u.test(c)))].sort(new Intl.Collator('tr').compare);
   if (mode === 'abc' && !letters.length) return say('Harfle başlayan şarkı yok.');
-  G = {mode, subject, songs, letters, i:0, p:0, n:+$('count').value, score:[0,0], used:new Set()};
-  $('setup').hidden = true; $('game').hidden = false; $('log').replaceChildren(); say('');
+  G = {mode, subject, songs, letters, n:count, i:0, p:0, score:[0,0], used:new Set(), marks:[]};
+  $('setup').hidden = true; $('game').hidden = false; $('guess').hidden = false; $('again').hidden = false;
+  $('left').className = ''; say('');
+  $('photo').hidden = !photo; if (photo) $('photo').src = photo;
+  $('name').textContent = subject;
   next();
+}
+
+function strip(){
+  $('strip').replaceChildren(...[-2,-1,0,1,2].map(o => {
+    const j = G.i + o, el = document.createElement('i');
+    const label = G.mode === 'abc' ? G.letters[j] : j >= 0 ? j + 1 : undefined;
+    el.textContent = label ?? '';
+    if (label === undefined) el.style.visibility = 'hidden';
+    el.className = (o ? '' : 'now ') + (G.marks[j] || '');
+    return el;
+  }));
 }
 
 function next(){
   clearInterval(timer);
   if (G.mode === 'abc' && G.i >= G.letters.length) return end();
-  $('big').textContent = G.mode === 'abc' ? G.letters[G.i] : G.subject;
-  $('big').classList.toggle('word', G.mode === 'word');
-  $('turn').textContent = G.n === 2 ? 'Sıra: ' + (G.p+1) + '. oyuncu' : G.subject;
-  $('score').textContent = G.n === 2 ? '1. oyuncu: ' + G.score[0] + '   |   2. oyuncu: ' + G.score[1] : 'Puan: ' + G.score[0];
+  G.busy = false; strip();
+  $('turn').textContent = G.n === 2 ? 'Sıra ' + (G.p+1) + '. oyuncuda' : 'Süre işliyor';
+  $('score').textContent = G.n === 2 ? G.score[0] + ' - ' + G.score[1] : 'Puan: ' + G.score[0];
   $('answer').value = ''; $('answer').focus();
-  G.busy = false;
-  let left = TIME; $('time').textContent = left + ' sn';
-  timer = setInterval(() => {
-    $('time').textContent = --left + ' sn';
-    if (left <= 0) miss('Süre doldu.');
-  }, 1000);
+  const stop = Date.now() + TIME*1000;
+  const tick = () => {
+    const left = Math.max(0, stop - Date.now());
+    $('time').textContent = Math.ceil(left/1000);
+    $('strip').children[2].style.setProperty('--t', left/TIME/10 + '%');
+    if (!left) wrong('Süre doldu.', true);
+  };
+  timer = setInterval(tick, 100); tick();
 }
 
-function log(t){ const li = document.createElement('li'); li.textContent = t; $('log').append(li); }
+// harfi boyar, kısa süre gösterip sıradakine geçer
+function advance(color){
+  clearInterval(timer); G.busy = true;
+  G.marks[G.i] = color; strip();
+  const game = G;
+  setTimeout(() => { if (G !== game || G.over) return; G.i++; G.p = (G.p+1) % G.n; next(); }, 800);
+}
 
-function miss(why){
+function wrong(why, timeout){
   if (!G || G.over) return;
   if (G.mode === 'abc') {
-    const ex = [...G.songs.values()].filter(t => first(t) === G.letters[G.i]).slice(0,3);
-    say(why + ' Örnek: ' + ex.join(', '));
-    G.i++; G.p = (G.p+1) % G.n; next();
-  } else {
+    const ex = [...G.songs.values()].find(s => first(s.t) === G.letters[G.i]);
+    say(why + ' Örnek: ' + ex.t);
+    advance('no');
+  } else if (timeout) {
+    G.marks[G.i] = 'no'; strip();
     say(why + (G.n === 2 ? ' ' + (2-G.p) + '. oyuncu kazandı!' : ''));
     end(true);
+  } else {
+    say(why);
+    const c = $('strip').children[2];
+    c.classList.add('no'); setTimeout(() => c.classList.remove('no'), 600);
+    $('answer').select();
   }
+}
+
+// albüm kapağının ortalama rengini arka plana verir
+function paint(url){
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = () => {
+    if (!G || G.art !== url) return;
+    const c = document.createElement('canvas').getContext('2d');
+    c.drawImage(img, 0, 0, 1, 1);
+    const rgb = [...c.getImageData(0,0,1,1).data].slice(0,3).map(v => Math.round(v*.6 + 255*.4));
+    document.body.style.background = 'rgb(' + rgb + ')';
+  };
+  img.src = url;
 }
 
 async function submit(){
   if (!G || G.over || G.busy) return;
   const game = G, typed = clean($('answer').value), k = norm(typed);
   if (!k) return;
-  if (G.mode === 'abc' && !G.songs.has(k)) return say('Listede yok, tekrar dene.');
-  if (G.mode === 'abc' && first(G.songs.get(k)) !== G.letters[G.i]) return say('Bu şarkı ' + G.letters[G.i] + ' ile başlamıyor.');
-  if (G.mode === 'word') {
-    if (!hasWord(typed, G.subject)) return say('Şarkının adında “' + G.subject + '” geçmeli.');
-    if (G.used.has(k)) return say('Bu şarkı söylendi, başka bir tane yaz.');
-    if (!G.songs.has(k)) {
-      G.busy = true; say('Kontrol ediliyor…');
-      try {
-        const r = await itunes('search', {term:typed, media:'music', entity:'song', attribute:'songTerm', limit:50});
-        addSongs(game.songs, r.map(x => x.trackName));
-      } catch {}
-      if (G !== game || G.over) return;
-      G.busy = false;
-      if (!G.songs.has(k)) return say('Böyle bir şarkı bulunamadı, tekrar dene.');
-    }
+  const abc = G.mode === 'abc';
+  const pool = () => [...game.songs.keys()].filter(x => abc ? first(game.songs.get(x).t) === game.letters[game.i] : !game.used.has(x));
+  if (!abc && game.used.has(k)) return wrong('Bu şarkı söylendi.');
+  let hit = match(k, pool());
+  if (!abc && !hit) {
+    G.busy = true; say('Kontrol ediliyor…');
+    const stop = G.i;
+    try {
+      const r = await songSearch(typed, 'songTerm', 50);
+      addSongs(game.songs, r.filter(s => hasWord(clean(s.trackName || ''), game.subject)));
+    } catch {}
+    if (G !== game || G.over || G.i !== stop) return;
+    G.busy = false;
+    hit = match(k, pool());
   }
-  const title = G.songs.get(k);
-  G.used.add(k); G.score[G.p]++;
-  log(title + (G.n === 2 ? ' (' + (G.p+1) + '. oyuncu)' : ''));
-  say('Doğru!'); G.i++; G.p = (G.p+1) % G.n; next();
+  if (!hit) return wrong('Olmadı.');
+  const s = G.songs.get(hit);
+  G.used.add(hit); G.score[G.p]++;
+  say('Doğru: ' + s.t);
+  $('song').textContent = s.t;
+  G.art = s.art;
+  $('cover').src = s.art || $('photo').src;
+  if (s.art) paint(s.art);
+  $('left').className = ''; void $('left').offsetWidth; $('left').className = 'show';
+  advance('ok');
 }
 
 function end(keep){
   clearInterval(timer); G.over = true;
-  $('game').hidden = true; $('again').hidden = false;
+  $('guess').hidden = true;
   const [a,b] = G.score;
   const result = G.n === 1 ? 'Puanın: ' + a : a + ' - ' + b + (G.mode === 'abc' ? (a === b ? ', berabere!' : ', ' + (a > b ? 1 : 2) + '. oyuncu kazandı!') : '');
-  say((keep ? $('msg').textContent + ' ' : 'Oyun bitti. ') + result);
+  $('turn').textContent = 'Oyun bitti'; $('score').textContent = result;
+  if (!keep) say('Oyun bitti. ' + result);
 }
 
 $('send').onclick = submit;
-$('pass').onclick = () => G.busy || miss('Pas.');
+$('pass').onclick = () => G.busy || wrong('Pas.', true);
 $('answer').onkeydown = e => { if (e.key === 'Enter') submit(); };
 $('query').onkeydown = e => { if (e.key === 'Enter') $('start').click(); };
 $('again').onclick = () => {
-  G = null; $('setup').hidden = false; $('again').hidden = true; $('log').replaceChildren(); say('');
+  clearInterval(timer); G = null;
+  $('setup').hidden = false; $('game').hidden = true; $('again').hidden = true;
+  document.body.style.background = ''; say('');
 };
 </script>
 </body>
