@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Şarkı Kapışması</title>
+<style>
+:root{--bg:#f2f0fa;--card:#fff;--ink:#1d1842;--line:#1d1842;--a:#ffcb3d;--b:#5a46e0;--bt:#fff;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#17132f;--card:#241f47;--ink:#f1eeff;--line:#8d80e8;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:24px 16px}
+h1{font-size:2.4rem;line-height:1.05;margin:0 0 20px}
+section{display:grid;gap:12px}
+input,select,button{font:inherit;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%}
+button{cursor:pointer;font-weight:700}
+button.main{background:var(--b);color:var(--bt)}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.letter{justify-self:center;width:170px;height:170px;border-radius:50%;background:var(--a);color:#1d1842;display:grid;place-items:center;font-size:5rem;font-weight:800;border:14px double #1d1842;overflow:hidden}
+.letter.word{font-size:1.6rem;padding:8px;text-align:center}
+.row{display:flex;justify-content:space-between;gap:12px;font-weight:700}
+ol{margin:0;padding-left:22px}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>Şarkı Kapışması</h1>
+
+<section id="setup">
+  <label>Oyun
+    <select id="mode"><option value="abc">Alfabe oyunu</option><option value="word">Kelime oyunu</option></select>
+  </label>
+  <label>Oyuncu sayısı
+    <select id="count"><option value="1">Tek kişi</option><option value="2">İki kişi (sırayla)</option></select>
+  </label>
+  <input id="query" placeholder="Sanatçı adı" aria-label="Sanatçı adı veya kelime">
+  <button class="main" id="start">Oyunu kur</button>
+  <div id="choices" style="display:grid;gap:8px"></div>
+</section>
+
+<section id="game" hidden>
+  <div class="row"><span id="turn"></span><span id="time"></span></div>
+  <div class="letter" id="big"></div>
+  <div class="row" id="score"></div>
+  <input id="answer" placeholder="Şarkının adını yaz" aria-label="Şarkının adı" autocomplete="off">
+  <button class="main" id="send">Cevabı gönder</button>
+  <button id="pass">Pas geç</button>
+</section>
+
+<p id="msg" role="status"></p>
+<ol id="log"></ol>
+<button id="again" hidden>Yeni oyun</button>
+</main>
+
+<script>
+// iTunes'un bulamadığı şarkıları buraya ekleyebilirsin: "sanatçı adı": ["Şarkı 1","Şarkı 2"]
+const EXTRA = {};
+const TIME = 30;
+const $ = id => document.getElementById(id);
+const low = s => s.toLocaleLowerCase('tr');
+const norm = s => low(s).replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+// remix, canlı gibi ekleri atar
+const clean = s => s.replace(/\s*[\(\[].*?[\)\]]/g,'').replace(/\s+-\s+.*$/,'').trim();
+let G, timer;
+
+// JSONP: tarayıcı kısıtlarına takılmadan iTunes'a sorar
+function itunes(path, params){
+  return new Promise((ok, fail) => {
+    const name = 'cb' + Date.now() + Math.floor(Math.random()*1e6);
+    const s = document.createElement('script');
+    const done = () => { clearTimeout(t); s.remove(); window[name] = () => {}; };
+    const t = setTimeout(() => { done(); fail(); }, 10000);
+    window[name] = d => { done(); ok(d.results); };
+    s.onerror = () => { done(); fail(); };
+    s.src = 'https://itunes.apple.com/' + path + '?' + new URLSearchParams({...params, country:'TR', callback:name});
+    document.head.append(s);
+  });
+}
+function addSongs(map, list){
+  for (const title of list) {
+    const c = clean(title), k = norm(c);
+    if (k && !map.has(k)) map.set(k, c);
+  }
+}
+const say = t => $('msg').textContent = t;
+
+$('mode').onchange = () => {
+  $('query').placeholder = $('mode').value === 'abc' ? 'Sanatçı adı' : 'Kelime (örneğin aşk)';
+  $('choices').replaceChildren();
+};
+
+$('start').onclick = async () => {
+  const q = $('query').value.trim();
+  if (!q) return say($('mode').value === 'abc' ? 'Bir sanatçı adı yaz.' : 'Bir kelime yaz.');
+  say('Aranıyor…'); $('start').disabled = true; $('choices').replaceChildren();
+  try {
+    if ($('mode').value === 'word') {
+      if (!norm(q)) return say('Harf içeren bir kelime yaz.');
+      const r = await itunes('search', {term:q, media:'music', entity:'song', attribute:'songTerm', limit:200});
+      const songs = new Map();
+      addSongs(songs, r.map(x => x.trackName).filter(t => hasWord(clean(t), q)));
+      begin('word', q, songs);
+    } else {
+      const artists = await itunes('search', {term:q, media:'music', entity:'musicArtist', limit:5});
+      if (!artists.length) return say('Sanatçı bulunamadı. Yazımı kontrol et.');
+      say('Hangi sanatçı?');
+      for (const a of artists) {
+        const b = document.createElement('button');
+        b.textContent = a.artistName + (a.primaryGenreName ? ' (' + a.primaryGenreName + ')' : '');
+        b.onclick = () => loadArtist(a);
+        $('choices').append(b);
+      }
+    }
+  } catch { say('iTunes’a ulaşılamadı. Biraz bekleyip tekrar dene.'); }
+  finally { $('start').disabled = false; }
+};
+
+async function loadArtist(a){
+  say('Şarkılar yükleniyor…'); $('choices').replaceChildren();
+  try {
+    const [x, y] = await Promise.all([
+      itunes('lookup', {id:a.artistId, entity:'song', limit:200}),
+      itunes('search', {term:a.artistName, media:'music', entity:'song', attribute:'artistTerm', limit:200})
+    ]);
+    const songs = new Map();
+    addSongs(songs, [...x, ...y].filter(s => s.trackName && s.artistId === a.artistId).map(s => s.trackName));
+    for (const [n, list] of Object.entries(EXTRA)) if (norm(n) === norm(a.artistName)) addSongs(songs, list);
+    if (!songs.size) return say('Bu sanatçının şarkısı bulunamadı.');
+    begin('abc', a.artistName, songs);
+  } catch { say('Şarkılar yüklenemedi. Tekrar dene.'); }
+}
+
+const first = t => t.charAt(0).toLocaleUpperCase('tr');
+const hasWord = (title, word) => (' ' + norm(title)).includes(' ' + norm(word));
+
+function begin(mode, subject, songs){
+  const letters = [...new Set([...songs.values()].map(first).filter(c => /\p{L}/u.test(c)))].sort(new Intl.Collator('tr').compare);
+  if (mode === 'abc' && !letters.length) return say('Harfle başlayan şarkı yok.');
+  G = {mode, subject, songs, letters, i:0, p:0, n:+$('count').value, score:[0,0], used:new Set()};
+  $('setup').hidden = true; $('game').hidden = false; $('log').replaceChildren(); say('');
+  next();
+}
+
+function next(){
+  clearInterval(timer);
+  if (G.mode === 'abc' && G.i >= G.letters.length) return end();
+  $('big').textContent = G.mode === 'abc' ? G.letters[G.i] : G.subject;
+  $('big').classList.toggle('word', G.mode === 'word');
+  $('turn').textContent = G.n === 2 ? 'Sıra: ' + (G.p+1) + '. oyuncu' : G.subject;
+  $('score').textContent = G.n === 2 ? '1. oyuncu: ' + G.score[0] + '   |   2. oyuncu: ' + G.score[1] : 'Puan: ' + G.score[0];
+  $('answer').value = ''; $('answer').focus();
+  G.busy = false;
+  let left = TIME; $('time').textContent = left + ' sn';
+  timer = setInterval(() => {
+    $('time').textContent = --left + ' sn';
+    if (left <= 0) miss('Süre doldu.');
+  }, 1000);
+}
+
+function log(t){ const li = document.createElement('li'); li.textContent = t; $('log').append(li); }
+
+function miss(why){
+  if (!G || G.over) return;
+  if (G.mode === 'abc') {
+    const ex = [...G.songs.values()].filter(t => first(t) === G.letters[G.i]).slice(0,3);
+    say(why + ' Örnek: ' + ex.join(', '));
+    G.i++; G.p = (G.p+1) % G.n; next();
+  } else {
+    say(why + (G.n === 2 ? ' ' + (2-G.p) + '. oyuncu kazandı!' : ''));
+    end(true);
+  }
+}
+
+async function submit(){
+  if (!G || G.over || G.busy) return;
+  const game = G, typed = clean($('answer').value), k = norm(typed);
+  if (!k) return;
+  if (G.mode === 'abc' && !G.songs.has(k)) return say('Listede yok, tekrar dene.');
+  if (G.mode === 'abc' && first(G.songs.get(k)) !== G.letters[G.i]) return say('Bu şarkı ' + G.letters[G.i] + ' ile başlamıyor.');
+  if (G.mode === 'word') {
+    if (!hasWord(typed, G.subject)) return say('Şarkının adında “' + G.subject + '” geçmeli.');
+    if (G.used.has(k)) return say('Bu şarkı söylendi, başka bir tane yaz.');
+    if (!G.songs.has(k)) {
+      G.busy = true; say('Kontrol ediliyor…');
+      try {
+        const r = await itunes('search', {term:typed, media:'music', entity:'song', attribute:'songTerm', limit:50});
+        addSongs(game.songs, r.map(x => x.trackName));
+      } catch {}
+      if (G !== game || G.over) return;
+      G.busy = false;
+      if (!G.songs.has(k)) return say('Böyle bir şarkı bulunamadı, tekrar dene.');
+    }
+  }
+  const title = G.songs.get(k);
+  G.used.add(k); G.score[G.p]++;
+  log(title + (G.n === 2 ? ' (' + (G.p+1) + '. oyuncu)' : ''));
+  say('Doğru!'); G.i++; G.p = (G.p+1) % G.n; next();
+}
+
+function end(keep){
+  clearInterval(timer); G.over = true;
+  $('game').hidden = true; $('again').hidden = false;
+  const [a,b] = G.score;
+  const result = G.n === 1 ? 'Puanın: ' + a : a + ' - ' + b + (G.mode === 'abc' ? (a === b ? ', berabere!' : ', ' + (a > b ? 1 : 2) + '. oyuncu kazandı!') : '');
+  say((keep ? $('msg').textContent + ' ' : 'Oyun bitti. ') + result);
+}
+
+$('send').onclick = submit;
+$('pass').onclick = () => G.busy || miss('Pas.');
+$('answer').onkeydown = e => { if (e.key === 'Enter') submit(); };
+$('query').onkeydown = e => { if (e.key === 'Enter') $('start').click(); };
+$('again').onclick = () => {
+  G = null; $('setup').hidden = false; $('again').hidden = true; $('log').replaceChildren(); say('');
+};
+</script>
+</body>
+</html>
